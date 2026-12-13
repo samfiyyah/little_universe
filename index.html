@@ -332,7 +332,7 @@ video{object-fit:contain}
 .mailbox.reading .sheet .w{animation:wordIn .55s ease forwards;animation-delay:var(--d)}
 @keyframes wordIn{to{opacity:1;transform:none;filter:blur(0)}}
 .sheet-doodle{text-align:center;color:#c58bb6;font:18px/34px Georgia,serif;letter-spacing:.45em;opacity:0}
-.mailbox.reading .sheet-doodle{animation:wordIn .9s ease 6.1s forwards}
+.mailbox.reading .sheet-doodle{animation:wordIn .9s ease 8.5s forwards}
 
 /* --- Balloons: glossy, floating, and they really pop --- */
 .balloons{--bw:clamp(78px,24vw,124px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,3vw,26px);max-width:560px;margin:34px auto 6px;justify-items:center}
@@ -628,10 +628,66 @@ video{object-fit:contain}
 /* --- a single rose resting on the corner of the letter --- */
 .sheet{padding-bottom:136px;margin-bottom:46px}
 .sheet-rose{position:absolute;right:-20px;bottom:-51px;width:118px;height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(3px 8px 6px #0000004d);opacity:0;z-index:3}
-.mailbox.reading .sheet-rose{animation:roseIn 1.5s cubic-bezier(.2,.9,.25,1) 6.3s both}
+.mailbox.reading .sheet-rose{animation:roseIn 1.5s cubic-bezier(.2,.9,.25,1) 9.2s both}
 @keyframes roseIn{0%{opacity:0;transform:translate(34px,-26px) rotate(-26deg) scale(.55)}100%{opacity:1;transform:none}}
 /* the closing button */
 .the-end-btn{text-transform:none;letter-spacing:.03em;font-size:16px;padding:15px 28px;max-width:92vw}
+
+/* ===== Round 7 ===== */
+/* team rows stack up once everyone has spoken */
+.team-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;transition:row-gap .9s ease}
+.team-grid .tm{grid-column:span 2;width:auto;transition:margin-top .9s cubic-bezier(.3,.8,.3,1),border-color .3s,box-shadow .3s}
+.team-grid .tm:nth-child(10){grid-column:2 / span 2}
+.team-grid .tm:nth-child(11){grid-column:4 / span 2}
+.team-grid.stacked{row-gap:0}
+.team-grid.stacked .tm{height:var(--tmh);background:linear-gradient(180deg,#27478f,#1a3570);box-shadow:0 -8px 16px #02041a77}
+.team-grid.stacked .tm:nth-child(n+4){margin-top:calc(var(--tmh)*-.8)}
+.team-grid.stacked .tm-name{position:absolute;top:0;left:0;right:0;height:20%;margin:0;display:flex;align-items:center;justify-content:center;border-radius:15px 15px 0 0;background:linear-gradient(90deg,#1d3f9b,#a6123e);font-size:9.5px;white-space:nowrap;z-index:2}
+.team-grid.stacked .tm-role,.team-grid.stacked .tm-check{display:none}
+.sq-nav button:disabled{opacity:.3;pointer-events:none}
+.sf-from{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px;font:700 11px Arial,sans-serif;letter-spacing:.38em;color:#f1c24c;text-shadow:0 0 12px #f1c24c88}
+.sf-from:before,.sf-from:after{content:"";height:1px;width:40px;background:linear-gradient(90deg,#f1c24c00,#f1c24c)}
+.sf-from:after{transform:scaleX(-1)}
+.squad-finale.show{max-height:320px}
+
+/* the rose that rolls off the letter and asks to be kept */
+.keep-rose{position:fixed;left:0;bottom:0;z-index:21;width:58px;display:none;pointer-events:none;transform:translate(calc(100vw - 86px),-104px);transition:transform 1.25s cubic-bezier(.45,.1,.2,1)}
+.keep-rose.on{display:block}
+.keep-rose.asking{pointer-events:auto}
+.keep-rose.kept{transform:translate(28px,-14px);pointer-events:none}
+.kr-x,.kr-y{display:block}
+.kr-y{position:relative}
+.kr-btn{display:block;width:100%;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kr-btn svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 90%;filter:drop-shadow(2px 5px 5px #0000006b)}
+.keep-rose.rolling .kr-x{animation:krX 2.3s linear both}
+.keep-rose.rolling .kr-y{animation:krY 2.3s both}
+.keep-rose.rolling .kr-btn svg{animation:krSpin 2.3s ease-out both}
+@keyframes krX{0%{transform:translateX(calc(-100vw + 10px))}58%,100%{transform:translateX(0)}}
+@keyframes krY{
+  0%{transform:translateY(-100vh);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  58%{transform:translateY(0);animation-timing-function:ease-out}
+  70%{transform:translateY(-38px);animation-timing-function:ease-in}
+  80%{transform:translateY(0);animation-timing-function:ease-out}
+  88%{transform:translateY(-12px);animation-timing-function:ease-in}
+  94%,100%{transform:translateY(0)}}
+@keyframes krSpin{0%{transform:rotate(-1080deg)}62%{transform:rotate(0)}72%{transform:rotate(14deg)}82%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+.keep-rose.asking:not(.kept) .kr-btn svg{animation:krBeg 1.8s ease-in-out infinite}
+@keyframes krBeg{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.keep-rose.kept .kr-y{animation:krHop 1.25s both}
+@keyframes krHop{0%{transform:translateY(0)}30%{transform:translateY(-80px)}60%{transform:translateY(0)}75%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+.keep-rose.waving .kr-btn svg{animation:krWave 2.6s ease-in-out infinite}
+@keyframes krWave{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+.kr-bubble{position:absolute;right:calc(100% + 4px);top:2px;width:max-content;max-width:150px;padding:9px 13px;border-radius:20px;background:#fff;color:#8f1238;font:800 13px/1.25 Arial,sans-serif;box-shadow:0 8px 20px #02021877;opacity:0;transform:scale(.3);transform-origin:100% 60%;pointer-events:none}
+.kr-bubble:before,.kr-bubble:after{content:"";position:absolute;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0000002e}
+.kr-bubble:before{right:-8px;top:55%;width:11px;height:11px}
+.kr-bubble:after{right:-15px;top:calc(55% + 12px);width:6px;height:6px}
+.keep-rose.asking .kr-bubble{animation:bubblePop .6s cubic-bezier(.2,1.6,.3,1) forwards,bubbleFloat 2.6s ease-in-out .6s infinite}
+@keyframes bubblePop{to{opacity:1;transform:scale(1)}}
+@keyframes bubbleFloat{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translateY(-5px)}}
+.keep-rose.kept .kr-bubble{right:auto;left:calc(100% + 4px);transform-origin:0 60%;animation:thanksOut 2.8s ease both}
+.keep-rose.kept .kr-bubble:before{right:auto;left:-8px}
+.keep-rose.kept .kr-bubble:after{right:auto;left:-15px}
+@keyframes thanksOut{0%{opacity:0;transform:scale(.3)}15%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-8px) scale(.9)}}
 </style>
 </head>
 <body>
@@ -678,7 +734,10 @@ video{object-fit:contain}
           <div class="sheet-head"><span class="postmark">15 · 12 · 2026</span><span class="sheet-flower" aria-hidden="true">🌸</span></div>
           <p class="sheet-line sl-hello" data-start="1.0">Dear Safiyyah,</p>
           <p class="sheet-line sl-gap" data-start="1.9">May the coming year bring you gentle days, brave beginnings, unexpected laughter and all the little things that make your life lovely.</p>
-          <p class="sheet-line sl-gap sl-sign" data-start="4.9">— A birthday wish, with warmth.</p>
+          <p class="sheet-line sl-gap" data-start="3.5">Here's to easy exams, perfect timing, good news before you even check your phone, and friends who laugh at your jokes, even the bad ones.</p>
+          <p class="sheet-line sl-gap" data-start="5.2">Hope your coffee stays hot, your notes stay neat, and your best days show up earlier than planned.</p>
+          <p class="sheet-line sl-gap" data-start="6.6">Also: whatever you eat today, use whichever hand you like. 🍕</p>
+          <p class="sheet-line sl-gap sl-sign" data-start="7.7">— A birthday wish, with warmth.</p>
           <div class="sheet-doodle" aria-hidden="true">✦ ♡ ✦</div>
           <svg class="sheet-rose" viewBox="13 -1 134 215" aria-hidden="true"><defs>
   <radialGradient id="rsA" cx=".5" cy=".62" r=".75"><stop offset="0" stop-color="#7d0f2b"/><stop offset=".55" stop-color="#b3173f"/><stop offset="1" stop-color="#d63a5f"/></radialGradient>
@@ -909,6 +968,7 @@ video{object-fit:contain}
     <div class="squad-meta"><span id="squadCount">0</span> of 12 heard <span class="progress-track"><i id="squadFill"></i></span></div>
     <button class="btn squad-all" id="squadAll" type="button" onclick="squadAll()">Everyone together 🎉</button>
     <div class="squad-finale" id="squadFinale">
+      <div class="sf-from">FROM BARCA TEAM😋</div>
       <div class="sf-title">HAPPY BIRTHDAY</div>
       <div class="sf-name">SAFIYYAH!</div>
       <div class="sf-hearts" aria-hidden="true">💙❤️💙❤️💙</div>
@@ -966,6 +1026,7 @@ video{object-fit:contain}
     <div class="footer final-line">MADE WITH WARM WISHES · 15.12.2026</div>
   </div>
 </section>
+<div class="keep-rose" id="keepRose"><div class="kr-x"><div class="kr-y"><button class="kr-btn" id="krBtn" type="button" aria-label="Keep the rose" onclick="keepRose()"></button><div class="kr-bubble" id="krBubble">KEEP ME, please! 🥺</div></div></div></div>
 <div class="sq-modal" id="sqModal" role="dialog" aria-modal="true" aria-labelledby="sqName">
   <div class="sq-backdrop" onclick="sqClose()"></div>
   <div class="sq-confetti" id="sqConfetti" aria-hidden="true"></div>
@@ -975,7 +1036,7 @@ video{object-fit:contain}
     <div class="sq-bubble">
       <div class="sq-who"><span class="sq-name" id="sqName"></span><span class="sq-role" id="sqRole"></span></div>
       <p id="sqText" aria-live="polite"></p>
-      <div class="sq-nav"><button type="button" onclick="sqStep(-1)">‹ Prev</button><span id="sqPos"></span><button type="button" onclick="sqStep(1)">Next ›</button></div>
+      <div class="sq-nav"><button type="button" id="sqPrevBtn" onclick="sqStep(-1)">‹ Prev</button><span id="sqPos"></span><button type="button" id="sqNextBtn" onclick="sqStep(1)">Next ›</button></div>
     </div>
   </div>
 </div>
@@ -1012,7 +1073,7 @@ function openLetter(){
     line.textContent='';
     words.forEach((w,k)=>{
       const sp=document.createElement('span');sp.className='w';sp.textContent=w;
-      sp.style.setProperty('--d',(base+k*0.075).toFixed(2)+'s');
+      sp.style.setProperty('--d',(base+k*0.06).toFixed(2)+'s');
       line.appendChild(sp);
       if(k<words.length-1)line.appendChild(document.createTextNode(' '));
     });
@@ -1895,7 +1956,7 @@ const SQ_ORDER=SQUAD.map((p,i)=>i);
     const b=document.createElement('button');
     b.type='button';b.className='tm'+(p.captain?' cap':'');b.style.setProperty('--i',i);b.dataset.i=i;
     b.setAttribute('aria-label',(p.coach?'The coach, ':'Number '+p.n+', ')+p.name+'. Tap to read the birthday message');
-    b.innerHTML=playerSVG(p,'t'+i)+'<span class="tm-name">'+p.name+'</span><span class="tm-role">'+(p.captain?p.role:(p.coach?'Coach':'No. '+p.n))+'</span><span class="tm-check" aria-hidden="true">✓</span>';
+    b.innerHTML=playerSVG(p,'t'+i)+'<span class="tm-name" data-no="'+(p.coach?'★':p.n)+'">'+p.name+'</span><span class="tm-role">'+(p.captain?p.role:(p.coach?'Coach':'No. '+p.n))+'</span><span class="tm-check" aria-hidden="true">✓</span>';
     b.addEventListener('click',()=>sqOpen(i));
     (p.captain?cap:grid).appendChild(b);
   });
@@ -1944,6 +2005,8 @@ function sqOpen(i){
   document.getElementById('sqName').textContent=p.name;
   document.getElementById('sqRole').textContent=p.captain?p.role:(p.coach?'Coach':'No. '+p.n+' · '+p.role);
   document.getElementById('sqPos').textContent=(i+1)+' / '+SQUAD.length;
+  document.getElementById('sqPrevBtn').disabled=(i===0);
+  document.getElementById('sqNextBtn').textContent=(i===SQUAD.length-1)?'Finish ✓':'Next ›';
   // replay the entrance animations
   modal.classList.remove('open');void modal.offsetWidth;modal.classList.add('open');
   av.classList.remove('jump');void av.offsetWidth;av.classList.add('jump');
@@ -1972,7 +2035,12 @@ function sqOpen(i){
   duckForSfx(p.captain?3200:1500);
   document.getElementById('sqCloseBtn').focus({preventScroll:true});
 }
-function sqStep(d){sqOpen((sqIndex+d+SQUAD.length)%SQUAD.length)}
+function sqStep(d){
+  const j=sqIndex+d;
+  if(j<0)return;                         // nothing before the captain
+  if(j>=SQUAD.length){sqClose();return}  // after the coach, the tour simply finishes
+  sqOpen(j);
+}
 function sqClose(){
   const modal=document.getElementById('sqModal');
   if(!modal.classList.contains('open'))return;
@@ -1986,10 +2054,21 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight')sqStep(1);
   else if(e.key==='ArrowLeft')sqStep(-1);
 });
+/* once everyone has spoken, the rows slide up so each card shows only its name tab (the top 20%) */
+let teamStacked=false;
+function stackTeam(){
+  if(teamStacked)return;teamStacked=true;
+  const grid=document.getElementById('teamGrid'),first=grid.querySelector('.tm');
+  if(!first)return;
+  grid.style.setProperty('--tmh',first.offsetHeight+'px');
+  grid.classList.add('stacked');
+}
 function squadFinale(){
   squadDone=true;
   document.getElementById('squadFinale').classList.add('show');
   document.getElementById('squadNext').classList.add('show');
+  setTimeout(stackTeam,500);
+  setTimeout(roseRoll,2800);
   clubConfetti(150);
   setTimeout(()=>clubConfetti(80),700);
   const ctx=getSfx();
@@ -1999,7 +2078,7 @@ function squadFinale(){
     [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>sfxBell(ctx,f,t+.1+i*.1,1.6,.1));
   }
   duckForSfx(3500);
-  setTimeout(()=>document.getElementById('squadFinale').scrollIntoView({behavior:'smooth',block:'nearest'}),500);
+  setTimeout(()=>document.getElementById('squadFinale').scrollIntoView({behavior:'smooth',block:'nearest'}),1600);
 }
 function squadAll(){
   const tiles=document.querySelectorAll('#lineup .tm');
@@ -2012,6 +2091,45 @@ function squadAll(){
   setTimeout(squadFinale,tiles.length*110+350);
 }
 
+
+/* ---------- The rose rolls off the letter, asks to be kept, then waves from the bottom-left corner ---------- */
+function roseThump(v){
+  const ctx=getSfx();if(!ctx)return;
+  const t=ctx.currentTime+.01,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(55,t+.13);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.2);
+}
+function roseRoll(){
+  const host=document.getElementById('keepRose'),btn=document.getElementById('krBtn'),src=document.querySelector('.sheet-rose');
+  if(!host||host.dataset.used||!src)return;
+  host.dataset.used='1';
+  const svg=src.cloneNode(true);
+  svg.removeAttribute('class');svg.removeAttribute('style');
+  src.remove();                       // the rose leaves the letter...
+  btn.appendChild(svg);               // ...and shows up here
+  host.classList.add('on','rolling');
+  const ctx=getSfx();
+  if(ctx){const t=ctx.currentTime+.05;sfxNoise(ctx,t,1,900,2600,.07,'bandpass')}
+  setTimeout(()=>roseThump(.22),1330);
+  setTimeout(()=>roseThump(.14),1840);
+  setTimeout(()=>roseThump(.08),2160);
+  setTimeout(()=>{
+    host.classList.remove('rolling');host.classList.add('asking');
+    const c=getSfx();if(c){const t=c.currentTime+.02;sfxBell(c,1318.5,t,.9,.1);sfxBell(c,1760,t+.09,.9,.07)}
+  },2400);
+}
+function keepRose(){
+  const host=document.getElementById('keepRose'),btn=document.getElementById('krBtn');
+  if(!host.classList.contains('asking')||host.classList.contains('kept'))return;
+  const r=btn.getBoundingClientRect();
+  document.getElementById('krBubble').textContent='Thank you! 🌹';
+  host.classList.remove('asking');host.classList.add('kept');
+  fxBurst(r.left+r.width/2,r.top+r.height*.3,70,['#ff8fb8','#ffd9ea','#f1c24c','#ffffff'],{shreds:false,ring:false,flash:false,sparks:24});
+  const ctx=getSfx();
+  if(ctx){const t=ctx.currentTime+.02;[659.25,783.99,987.77,1318.5].forEach((f,i)=>sfxBell(ctx,f,t+i*.08,1.2,.09))}
+  setTimeout(()=>host.classList.add('waving'),1300);
+}
 </script>
 </body>
 </html>
