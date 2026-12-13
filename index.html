@@ -324,9 +324,9 @@ video{object-fit:contain}
 .sheet-head{height:34px;display:flex;align-items:center;justify-content:space-between}
 .postmark{font:700 9px Arial,sans-serif;letter-spacing:.2em;color:#9a7cc4;border:1.5px dashed #9a7cc488;border-radius:6px;padding:4px 8px;transform:rotate(-3deg)}
 .sheet-flower{font-size:20px;filter:saturate(.9)}
-.sheet p.sheet-line{margin:0;font:600 25px/34px "Caveat","Segoe Script","Bradley Hand","Comic Sans MS",cursive;color:#3f3463}
+.sheet p.sheet-line{margin:0;font:600 23px/29px "Caveat","Segoe Script","Bradley Hand","Comic Sans MS",cursive;color:#3f3463}
 .sheet p.sl-hello{font-size:29px;color:#5b3f8f}
-.sheet p.sl-gap{margin-top:34px}
+.sheet p.sl-gap{margin-top:18px}
 .sheet p.sl-sign{text-align:right;color:#7a4e93}
 .sheet .w{display:inline-block;opacity:0;transform:translateY(7px) scale(.96);filter:blur(2px)}
 .mailbox.reading .sheet .w{animation:wordIn .55s ease forwards;animation-delay:var(--d)}
@@ -626,7 +626,7 @@ video{object-fit:contain}
 .the-end{overflow:clip}
 
 /* --- a single rose resting on the corner of the letter --- */
-.sheet{padding-bottom:136px;margin-bottom:46px}
+.sheet{padding-bottom:100px;margin-bottom:30px}
 .sheet-rose{position:absolute;right:-20px;bottom:-51px;width:118px;height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(3px 8px 6px #0000004d);opacity:0;z-index:3}
 .mailbox.reading .sheet-rose{animation:roseIn 1.5s cubic-bezier(.2,.9,.25,1) 9.2s both}
 @keyframes roseIn{0%{opacity:0;transform:translate(34px,-26px) rotate(-26deg) scale(.55)}100%{opacity:1;transform:none}}
@@ -640,6 +640,12 @@ video{object-fit:contain}
 .team-grid .tm:nth-child(10){grid-column:2 / span 2}
 .team-grid .tm:nth-child(11){grid-column:4 / span 2}
 .team-grid.stacked{row-gap:0}
+/* Let the player rows overlap the captain's card */
+.team-grid.stacked{
+  position:relative;
+  z-index:5;
+  margin-top:-85px;
+}
 .team-grid.stacked .tm{height:var(--tmh);background:linear-gradient(180deg,#27478f,#1a3570);box-shadow:0 -8px 16px #02041a77}
 .team-grid.stacked .tm:nth-child(n+4){margin-top:calc(var(--tmh)*-.8)}
 .team-grid.stacked .tm-name{position:absolute;top:0;left:0;right:0;height:20%;margin:0;display:flex;align-items:center;justify-content:center;border-radius:15px 15px 0 0;background:linear-gradient(90deg,#1d3f9b,#a6123e);font-size:9.5px;white-space:nowrap;z-index:2}
@@ -1804,15 +1810,16 @@ function createFireworks(getCanvas,opts){
   return{
     volley(n,gap){n=n||3;gap=gap||380;for(let i=0;i<n;i++)setTimeout(()=>spawn(innerWidth*(.2+.6*(n===1?.5:i/(n-1)))+(Math.random()-.5)*40),i*gap)},
     startLoop(){
-      if(running)return;running=true;
-      (function tick(){
-        if(!running)return;
-        spawn();
-        if(Math.random()<.4)setTimeout(()=>{if(running)spawn()},450);
-        loopTimer=setTimeout(tick,1500+Math.random()*1400);
-      })();
-    },
-    stopLoop(){running=false;clearTimeout(loopTimer)}
+  if(running)return;running=true;
+  (function tick(){
+    if(!running)return;
+
+    spawn();
+
+    loopTimer=setTimeout(tick,2500+Math.random()*1800);
+  })();
+},
+stopLoop(){running=false;clearTimeout(loopTimer)}
   };
 }
 const fwSky=createFireworks(()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none';document.body.appendChild(c);return c},{vol:1});
