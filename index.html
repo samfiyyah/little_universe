@@ -694,6 +694,44 @@ video{object-fit:contain}
 .keep-rose.kept .kr-bubble:before{right:auto;left:-8px}
 .keep-rose.kept .kr-bubble:after{right:auto;left:-15px}
 @keyframes thanksOut{0%{opacity:0;transform:scale(.3)}15%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-8px) scale(.9)}}
+@keyframes roseMessagePop{
+  0%{opacity:0;transform:scale(.3)}
+  15%,80%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:translateY(-8px) scale(.9)}
+}/* Rose becomes movable after being kept */
+.keep-rose.kept{
+  left:28px;
+  top:auto;
+  bottom:14px;
+  transform:none;
+  pointer-events:auto;
+}
+
+.keep-rose.kept .kr-btn{
+  touch-action:none;
+  cursor:grab;
+}
+
+.keep-rose.kept .kr-btn:active{
+  cursor:grabbing;
+}
+/* Three-stage letter unfolding */
+.mailbox.reading .sheet{
+  display:block;
+  max-height:245px;
+  overflow:hidden;
+  transition:max-height 1.5s cubic-bezier(.22,.7,.2,1);
+}
+
+/* Second unfold */
+.mailbox.reading .sheet.fold-two{
+  max-height:470px;
+}
+
+/* Final unfold */
+.mailbox.reading .sheet.fold-three{
+  max-height:1400px;
+}
 </style>
 </head>
 <body>
@@ -1067,9 +1105,25 @@ function openLetter(){
   if(ctx){const t=ctx.currentTime+.02;sfxNoise(ctx,t,.07,3000,1500,.14,'highpass');sfxNoise(ctx,t+.5,.5,3200,900,.07,'bandpass');sfxNoise(ctx,t+.95,.55,2600,700,.06,'bandpass')}
   setTimeout(()=>mail.classList.add('leaving'),2150);
   setTimeout(()=>{
-    box.classList.add('reading');
-    setTimeout(()=>document.getElementById('letterSheet').scrollIntoView({behavior:'smooth',block:'center'}),500);
-  },2750);
+  box.classList.add('reading');
+
+  const sheet = document.getElementById('letterSheet');
+
+  setTimeout(()=>{
+    sheet.scrollIntoView({behavior:'smooth',block:'center'});
+  },500);
+
+  // First unfold: greeting and first paragraph
+  setTimeout(()=>{
+    sheet.classList.add('fold-two');
+  },4500);
+
+  // Second unfold: reveal the remaining letter
+  setTimeout(()=>{
+    sheet.classList.add('fold-three');
+  },8000);
+
+},2750);
 }
 // Split the letter into words so it writes itself, word by word.
 (function(){
@@ -1825,7 +1879,7 @@ stopLoop(){running=false;clearTimeout(loopTimer)}
 const fwSky=createFireworks(()=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none';document.body.appendChild(c);return c},{vol:1});
 const endFw=createFireworks(()=>document.getElementById('fwEnding'),{vol:.4});
 // The candle page: two or three rockets rise and burst (a second small volley follows).
-function launchFireworks(){fwSky.volley(3,420);setTimeout(()=>fwSky.volley(2,500),2300)}
+function launchFireworks(){fwSky.volley(2,650);setTimeout(()=>fwSky.volley(1,650),2300)}
 // Final page and the end page keep firing while they are on screen.
 [['ending',endFw]].forEach(([id,fw])=>{
   const el=document.getElementById(id);if(!el)return;
@@ -2126,17 +2180,139 @@ function roseRoll(){
     const c=getSfx();if(c){const t=c.currentTime+.02;sfxBell(c,1318.5,t,.9,.1);sfxBell(c,1760,t+.09,.9,.07)}
   },2400);
 }
+const roseMessages = [
+  "I am your birthday's present.☺️",
+  "A little rose, just for you.🌹",
+  "Keep smiling. It suits you! 😋",
+  "I hope your day stays lovely.💗",
+  "One rose, with lots of warm wishes.✨"
+];
+
+let roseMessageIndex = 0;
+let roseWasDragged = false;
 function keepRose(){
-  const host=document.getElementById('keepRose'),btn=document.getElementById('krBtn');
-  if(!host.classList.contains('asking')||host.classList.contains('kept'))return;
-  const r=btn.getBoundingClientRect();
-  document.getElementById('krBubble').textContent='Thank you! 🌹';
-  host.classList.remove('asking');host.classList.add('kept');
-  fxBurst(r.left+r.width/2,r.top+r.height*.3,70,['#ff8fb8','#ffd9ea','#f1c24c','#ffffff'],{shreds:false,ring:false,flash:false,sparks:24});
-  const ctx=getSfx();
-  if(ctx){const t=ctx.currentTime+.02;[659.25,783.99,987.77,1318.5].forEach((f,i)=>sfxBell(ctx,f,t+i*.08,1.2,.09))}
-  setTimeout(()=>host.classList.add('waving'),1300);
+  
+  const host = document.getElementById('keepRose');
+  const btn = document.getElementById('krBtn');
+  const bubble = document.getElementById('krBubble');
+  
+  if(roseWasDragged){roseWasDragged=false;return;}
+  // First click: accept the rose
+  if(host.classList.contains('asking') && !host.classList.contains('kept')){
+    const r = btn.getBoundingClientRect();
+
+    bubble.textContent = 'Thank you! 🌹';
+    host.classList.remove('asking');
+    host.classList.add('kept');
+
+    fxBurst(
+      r.left + r.width/2,
+      r.top + r.height*.3,
+      70,
+      ['#ff8fb8','#ffd9ea','#f1c24c','#ffffff'],
+      {shreds:false,ring:false,flash:false,sparks:24}
+    );
+
+    const ctx = getSfx();
+    if(ctx){
+      const t = ctx.currentTime + .02;
+      [659.25,783.99,987.77,1318.5].forEach(
+        (f,i)=>sfxBell(ctx,f,t+i*.08,1.2,.09)
+      );
+    }
+
+    setTimeout(()=>host.classList.add('waving'),1300);
+    return;
+  }
+
+  // Subsequent clicks: show a new message
+  if(host.classList.contains('kept')){
+    bubble.textContent = roseMessages[roseMessageIndex];
+    roseMessageIndex = (roseMessageIndex + 1) % roseMessages.length;
+
+    bubble.style.animation = 'none';
+    void bubble.offsetWidth;
+    bubble.style.animation = 'roseMessagePop 3s ease both';
+  }
 }
+/* Move the rose only along the four screen edges */
+(function(){
+  const rose = document.getElementById('keepRose');
+  const btn = document.getElementById('krBtn');
+
+  if(!rose || !btn) return;
+
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let moved = false;
+
+  btn.addEventListener('pointerdown', e => {
+    if(!rose.classList.contains('kept')) return;
+
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    btn.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  btn.addEventListener('pointermove', e => {
+    if(!dragging) return;
+
+    if(Math.hypot(e.clientX-startX,e.clientY-startY)>6){
+      moved = true;
+      roseWasDragged = true;
+    }
+
+    if(!moved) return;
+
+    const w = rose.offsetWidth;
+    const h = rose.offsetHeight;
+    const x = e.clientX;
+    const y = e.clientY;
+
+    const distances = [
+      {edge:'left', d:x},
+      {edge:'right', d:innerWidth-x},
+      {edge:'top', d:y},
+      {edge:'bottom', d:innerHeight-y}
+    ];
+
+    distances.sort((a,b)=>a.d-b.d);
+    const edge = distances[0].edge;
+
+    let left, top;
+
+    if(edge === 'left'){
+      left = 0;
+      top = Math.max(0,Math.min(innerHeight-h,y-h/2));
+    }else if(edge === 'right'){
+      left = innerWidth-w;
+      top = Math.max(0,Math.min(innerHeight-h,y-h/2));
+    }else if(edge === 'top'){
+      left = Math.max(0,Math.min(innerWidth-w,x-w/2));
+      top = 0;
+    }else{
+      left = Math.max(0,Math.min(innerWidth-w,x-w/2));
+      top = innerHeight-h;
+    }
+
+    rose.style.left = left+'px';
+    rose.style.top = top+'px';
+    rose.style.bottom = 'auto';
+    rose.style.transform = 'none';
+  });
+
+  btn.addEventListener('pointerup',()=>{
+    dragging = false;
+  });
+
+  btn.addEventListener('pointercancel',()=>{
+    dragging = false;
+  });
+})();
 </script>
 </body>
 </html>
