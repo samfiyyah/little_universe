@@ -732,6 +732,29 @@ video{object-fit:contain}
 .mailbox.reading .sheet.fold-three{
   max-height:1400px;
 }
+/* Rose faces inward when placed on the right edge */
+.keep-rose.at-right .kr-btn svg{
+  transform:scaleX(-1);
+}
+
+/* Message appears to the left of the rose */
+.keep-rose.at-right .kr-bubble{
+  left:auto!important;
+  right:calc(100% + 8px)!important;
+  transform-origin:100% 60%;
+}
+
+/* Speech bubble tail points towards the rose */
+.keep-rose.at-right .kr-bubble:before{
+  left:auto!important;
+  right:-8px!important;
+}
+
+.keep-rose.at-right .kr-bubble:after{
+  left:auto!important;
+  right:-15px!important;
+}
+
 </style>
 </head>
 <body>
@@ -2190,6 +2213,20 @@ const roseMessages = [
 
 let roseMessageIndex = 0;
 let roseWasDragged = false;
+function showRoseMessage(){
+  const host = document.getElementById('keepRose');
+  const bubble = document.getElementById('krBubble');
+
+  if(!host.classList.contains('kept')) return;
+
+  bubble.textContent = roseMessages[roseMessageIndex];
+  roseMessageIndex = (roseMessageIndex + 1) % roseMessages.length;
+
+  bubble.style.animation = 'none';
+  void bubble.offsetWidth;
+  bubble.style.animation = 'roseMessagePop 3s ease both';
+}
+
 function keepRose(){
   
   const host = document.getElementById('keepRose');
@@ -2204,6 +2241,10 @@ function keepRose(){
     bubble.textContent = 'Thank you! 🌹';
     host.classList.remove('asking');
     host.classList.add('kept');
+    // Start automatic rose messages
+    if(!window.roseMessageTimer){
+      window.roseMessageTimer = setInterval(showRoseMessage,7000);
+    }
 
     fxBurst(
       r.left + r.width/2,
@@ -2282,6 +2323,7 @@ function keepRose(){
 
     distances.sort((a,b)=>a.d-b.d);
     const edge = distances[0].edge;
+    rose.classList.toggle('at-right',edge==='right');
 
     let left, top;
 
