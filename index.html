@@ -43,7 +43,20 @@
 .keep-rose.glowing .kr-btn svg{filter:drop-shadow(0 0 6px #ff8fb8) drop-shadow(0 0 16px #ff6f9f) drop-shadow(2px 5px 5px #0000006b)}
 .keep-rose .kr-y:before{content:"";position:absolute;inset:-14px -14px -4px;border-radius:50%;background:radial-gradient(closest-side,#ff8fb877,#ff8fb800 72%);opacity:0;transition:opacity .6s;pointer-events:none;z-index:-1}
 .keep-rose.glowing .kr-y:before,.keep-rose.pleading .kr-y:before{opacity:1;animation:roseHalo 1.5s ease-in-out infinite alternate}
-@keyframes roseHalo{0%{transform:scale(.9)}100%{transform:scale(1.12)}}</style>
+@keyframes roseHalo{0%{transform:scale(.9)}100%{transform:scale(1.12)}}/* heart -> star: small bump, no dark veil */
+.orb-heart{transition:transform .5s cubic-bezier(.3,1.7,.4,1),opacity .35s ease}
+.orb-heart.bump{animation:none!important;transform:scale(1.6)}
+.orb-heart.morph{animation:none!important;transform:scale(.1) rotate(200deg);opacity:0;transition:transform .4s ease-in,opacity .4s ease-in}
+.orb-heart.settle{animation:none!important;transform:scale(1)}
+.orb-star svg{filter:drop-shadow(0 0 8px #ff9fb8) drop-shadow(0 0 22px #ffb98a99)}
+.v-heart.is-star{color:#ffc2a8;text-shadow:0 0 12px #ff9fb8cc}
+
+/* play-Co2 button glows when ignored */
+@keyframes musicGlow{
+  0%{filter:drop-shadow(0 0 6px #ffd9a0) drop-shadow(0 0 16px #cbb8f3)}
+  100%{filter:drop-shadow(0 0 18px #fff3d6) drop-shadow(0 0 42px #ffb98a) drop-shadow(0 0 80px #cbb8f3)}
+}
+.music-toggle.bounce.attn{animation:musicBounce 1.3s ease-in-out infinite,musicGlow 1.1s ease-in-out infinite alternate}</style>
 </head>
 <body>
 <div id="stars"></div>
@@ -404,46 +417,41 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
   const scene=document.getElementById("be-yourself");
   const orbHeart=scene&&scene.querySelector(".orb-heart");
   if(!scene||!orbHeart)return;
-  const veil=makeVeil("v-heart-veil");
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  function starSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd0a6"/><stop offset=".5" stop-color="#ffaa9a"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path fill="url(#'+id+')" d="M12 0C12.9 6.4 17.6 11.1 24 12C17.6 12.9 12.9 17.6 12 24C11.1 17.6 6.4 12.9 0 12C6.4 11.1 11.1 6.4 12 0Z"/></svg>'}
   function sfxOops(){const c=getSfx();if(!c)return;const t=c.currentTime+.02;sfxBell(c,659.25,t,.5,.1);sfxBell(c,493.88,t+.14,.7,.1)}
   function sfxStar(){const c=getSfx();if(!c)return;const t=c.currentTime+.02;[987.77,1318.5,1760,2349].forEach((f,i)=>sfxBell(c,f,t+i*.08,1.2,.08))}
 
   async function run(){
-    const r0=orbHeart.getBoundingClientRect();
-    const cx0=r0.left+r0.width/2, cy0=r0.top+r0.height/2;
-    const fly=document.createElement("div");
-    fly.className="heart-fly";
-    fly.style.cssText="left:"+(cx0-22)+"px;top:"+(cy0-22)+"px;width:44px;height:44px";
-    fly.innerHTML='<span class="hf-heart">♡</span><span class="hf-star">'+geminiSVG("gemFly")+'</span>';
+    orbHeart.classList.add("bump");                 // small bump out, in place
+    await wait(650);
+    const r=orbHeart.getBoundingClientRect();
     const bub=document.createElement("div");
     bub.className="heart-bubble";
-    bub.textContent="OOPS, I should be a star, not a heart. 😅";
-    document.body.append(fly,bub);
-
-    orbHeart.classList.add("away");
-    veil.classList.add("on");
-    fly.getBoundingClientRect();
-    fly.style.transform="translate("+(innerWidth/2-cx0)+"px,"+(innerHeight/2-cy0)+"px) scale(4.6)";
-
-    await wait(1000);
+    bub.textContent="Wait, wait, I have to be a star and not a heart. Let me convert.";
+    bub.style.left=Math.max(150,Math.min(innerWidth-150,r.left+r.width/2))+"px";
+    bub.style.top=(r.top-22)+"px";
+    document.body.appendChild(bub);
+    bub.getBoundingClientRect();
     bub.classList.add("show"); sfxOops();
-    await wait(2700);
+    await wait(3200);
     bub.classList.remove("show");
-    await wait(350);
-    fly.classList.add("is-star"); sfxStar();      // heart fades into the blue star
-    await wait(1600);
-
-    const r1=orbHeart.getBoundingClientRect();    // fly back to its place
-    fly.style.transform="translate("+(r1.left+r1.width/2-cx0)+"px,"+(r1.top+r1.height/2-cy0)+"px) scale(1)";
-    veil.classList.remove("on");
-    await wait(1400);
-
-    orbHeart.innerHTML=geminiSVG("gemOrb");
-    orbHeart.classList.remove("away");
+    await wait(450);
+    orbHeart.classList.remove("bump");
+    orbHeart.classList.add("morph");                // heart shrinks / spins away
+    await wait(450);
+    orbHeart.innerHTML=starSVG("gemOrb");           // peach-pink star
     orbHeart.classList.add("orb-star");
-    fly.remove(); bub.remove();
+    orbHeart.classList.remove("morph");
+    orbHeart.classList.add("bump");                 // star pops out
+    sfxStar();
     scene.querySelectorAll(".v-heart").forEach(h=>setTimeout(()=>{h.textContent="✦";h.classList.add("is-star")},Math.random()*900));
+    await wait(1100);
+    orbHeart.classList.remove("bump");
+    orbHeart.classList.add("settle");               // settles back to normal size
+    await wait(700);
+    orbHeart.classList.remove("settle");
+    bub.remove();
   }
 
   let inView=false,timerStarted=false,timerDone=false,started=false;
@@ -454,7 +462,6 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
     tryRun();
   }),{threshold:.3}).observe(scene);
 })();
-
 /* ---------- 3 + 4. the rose speaks for itself ---------- */
 (function(){
   const host=document.getElementById("keepRose"),bubble=document.getElementById("krBubble");
@@ -463,7 +470,7 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
   const NORMAL=bubble.textContent;
   let waitT=null,pleaT=null,armed=false,glowT=null;
 
-  window.glowRose=function(ms){host.classList.add("glowing");clearTimeout(glowT);glowT=setTimeout(()=>host.classList.remove("glowing"),ms)};
+  window.glowRose=function(){};
 
   function endPlea(restoreText){
     clearTimeout(pleaT);
@@ -508,6 +515,21 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
     if(wasKept&&!wasDrag)glowRose(5000);                 // tapped for a message
     else if(!wasKept&&host.classList.contains("kept"))glowRose(2800);  // "Thank you!"
   };
+})();
+(function(){
+  const btn=document.getElementById("musicToggle");
+  if(!btn)return;
+  let t=null,off=null,stopped=false;
+  function stop(){stopped=true;clearTimeout(t);clearTimeout(off);btn.classList.remove("attn")}
+  function arm(){
+    t=setTimeout(()=>{
+      if(stopped)return;
+      btn.classList.add("attn");                       // glow + bounce
+      off=setTimeout(()=>{btn.classList.remove("attn");arm()},4200); // rest, then glow again
+    },5000);
+  }
+  btn.addEventListener("click",stop);
+  arm();
 })();
 </script>
 </body>
