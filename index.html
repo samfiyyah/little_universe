@@ -465,12 +465,17 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
 
   window.glowRose=function(ms){host.classList.add("glowing");clearTimeout(glowT);glowT=setTimeout(()=>host.classList.remove("glowing"),ms)};
 
-  function endPlea(restoreText){
-    clearTimeout(pleaT);
-    host.classList.remove("pleading");
-    veil.classList.remove("on");
-    if(restoreText)bubble.textContent=NORMAL;
-  }
+  new MutationObserver(()=>{
+    const asking=host.classList.contains("asking"),kept=host.classList.contains("kept");
+    if(kept){
+      // only clean up once, otherwise our own class changes re-trigger this observer
+      if(armed||host.classList.contains("pleading")||veil.classList.contains("on")){
+        armed=false;clearTimeout(waitT);endPlea(false);
+      }
+    }
+    else if(asking&&!armed){armed=true;arm()}
+  }).observe(host,{attributes:true,attributeFilter:["class"]});
+  
   function arm(){clearTimeout(waitT);waitT=setTimeout(plea,7000)}
   function plea(){
     if(!host.classList.contains("asking")||host.classList.contains("kept"))return;
