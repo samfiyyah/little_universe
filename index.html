@@ -465,21 +465,21 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
 
   window.glowRose=function(ms){host.classList.add("glowing");clearTimeout(glowT);glowT=setTimeout(()=>host.classList.remove("glowing"),ms)};
 
-  new MutationObserver(()=>{
-    const asking=host.classList.contains("asking"),kept=host.classList.contains("kept");
-    if(kept){
-      // only clean up once, otherwise our own class changes re-trigger this observer
-      if(armed||host.classList.contains("pleading")||veil.classList.contains("on")){
-        armed=false;clearTimeout(waitT);endPlea(false);
-      }
-    }
-    else if(asking&&!armed){armed=true;arm()}
-  }).observe(host,{attributes:true,attributeFilter:["class"]});
-  
+  function endPlea(restoreText){
+    clearTimeout(pleaT);
+    if(host.classList.contains("pleading"))host.classList.remove("pleading");
+    veil.classList.remove("on");
+    if(restoreText)bubble.textContent=NORMAL;
+  }
+  function stopAll(){
+    armed=false;
+    clearTimeout(waitT);
+    endPlea(false);
+  }
   function arm(){clearTimeout(waitT);waitT=setTimeout(plea,7000)}
   function plea(){
     if(!host.classList.contains("asking")||host.classList.contains("kept"))return;
-    bubble.textContent="Take me, please! 🥺";
+    bubble.textContent="Take me please!🥺 (Click)";
     veil.classList.add("on");
     host.classList.add("pleading");
     const c=getSfx();if(c){const t=c.currentTime+.02;sfxBell(c,1318.5,t,.9,.1);sfxBell(c,1760,t+.09,.9,.07)}
@@ -488,7 +488,9 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
 
   new MutationObserver(()=>{
     const asking=host.classList.contains("asking"),kept=host.classList.contains("kept");
-    if(kept){armed=false;clearTimeout(waitT);endPlea(false)}
+    if(kept){
+      if(armed||host.classList.contains("pleading")||veil.classList.contains("on"))stopAll();
+    }
     else if(asking&&!armed){armed=true;arm()}
   }).observe(host,{attributes:true,attributeFilter:["class"]});
 
@@ -502,9 +504,11 @@ function geminiSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs
   keepRose=function(){
     const wasKept=host.classList.contains("kept"),wasDrag=roseWasDragged;
     _keep();
+    if(host.classList.contains("kept"))stopAll();        // clear the dark veil immediately
     if(wasKept&&!wasDrag)glowRose(5000);                 // tapped for a message
     else if(!wasKept&&host.classList.contains("kept"))glowRose(2800);  // "Thank you!"
   };
-})();</script>
+})();
+</script>
 </body>
 </html>
